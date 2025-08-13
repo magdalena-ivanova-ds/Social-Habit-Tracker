@@ -1,0 +1,23 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Local database
+instance/
+*.db
+
+# Environment files
+.env
+.venv/
+venv/
+
+# PyCharm/IDEA settings
+.idea/
+
+# VS Code settings
+.vscode/
+
+# macOS + system files
+.DS_Store
+Thumbs.db

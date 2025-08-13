@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+
+{% block main %}
+<main class="d-flex flex-column align-items-center justify-content-center" style="min-height: 100vh;">
+
+  <div class="w-100" style="max-width: 900px;">
+    <h2 class="text-warning mb-4">Analytics Dashboard</h2>
+
+    <div class="card bg-dark border-secondary shadow-sm mb-5 p-4">
+      <h4 class="text-light mb-3">Weekly Habit Completion (%)</h4>
+      <div style="height: 350px;">
+        <canvas id="completionChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card bg-dark border-secondary shadow-sm mb-5 p-4">
+      <h4 class="text-light mb-3">Current Habit Streaks</h4>
+      <ul class="list-group">
+        {% for i in range(labels|length) %}
+          <li class="list-group-item bg-secondary text-white d-flex justify-content-between mb-2">
+            <span>{{ labels[i] }}</span>
+            <span>{{ streaks[i] }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('completionChart').getContext('2d');
+  const completionChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: {{ labels|tojson }},
+      datasets: [{
+        label: '% Completed',
+        data: {{ percentages|tojson }},
+        backgroundColor: 'rgba(255, 193, 7, 0.7)',
+        borderColor: 'rgba(255, 193, 7, 1)',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 100,
+          ticks: {
+            color: '#fff'
+          }
+        },
+        x: {
+          ticks: {
+            color: '#fff'
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          labels: { color: '#fff' }
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}
+

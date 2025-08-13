@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}
+Home
+{% endblock %}
+
+{% block main %}
+
+<main class="d-flex flex-column align-items-center justify-content-center">
+    <div class="container h-100">
+        <h3 class="text-light p-0 mb-5">Hello, <em class="text-warning h3">{{ name }}</em>!</h3>
+        <h3 class="text-light p-0 mb-2">Quote of the day:</h3>
+        <div class="text-light p-0 mb-5" id="quote"></div>
+        <div class="d-flex justify-content-between align-items-center my-3">
+            <em class="text-light m-0 h5">{{ date }}</em>
+            {% if habits %}
+            <button id="clear" type="button" class="btn btn-outline-warning btn-sm" title="clear all checked habits">Clear</button>
+            {% endif %}
+        </div>
+        {% if habits %}
+        <p id="progress-text" class="text-light mb-2">This week you completed your habits on 0%.</p>
+        <div class="progress" style="height: .4rem; background-color: var(--bs-gray);">
+            <div id="progress" class="progress-bar bg-warning" role="progressbar"
+                aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        <table class="table text-light my-4">
+            <thead>
+                <tr>
+                    <th></th>
+                    {% for day in days %}
+                    <th id="{{ day }}" scope="col">{{ days[day] }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for habit in habits %}
+                <tr style="line-height: 2rem;">
+                    <th scope="row">{{ habit.name }}</th>
+                    {% for day in days %}
+                    <td>
+                        {% if day in habit.frequency %}
+                        {% set id = [day, habit.id] | join(' ') %}
+                            <input type="checkbox"
+                                class="form-check-input border-light bg-transparent"
+                                style="height: 1.6rem; width: 1.6rem;"
+                                id="{{ id }}"
+                                data-log-id="{{ checks[id ~ '_id'] }}"
+                                {{ checks[id] }}>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <div class="d-flex flex-column align-items-center justify-content-center h-100">
+        <em class="h5 m-5" style="color: var(--bs-gray);">There are no habits yet...</em>
+    {% endif %}
+        <a href="/new-habit">
+            <button class="btn btn-outline-warning mb-3 btn-lg">Add habit</button>
+        </a>
+        <a href="/habits">
+            <button class="btn btn-outline-warning mb-5 btn-lg">Manage habits</button>
+        </a>
+    </div>
+</main>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
+    fetch("/quote")
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("quote").innerText = `"${data.quote}" - ${data.author}`;
+        });
+</script>
+{% endblock %}
